@@ -1,0 +1,4 @@
+{
+  "reportMissingImports": "error",
+  "reportMissingTypeStubs": true
+}
