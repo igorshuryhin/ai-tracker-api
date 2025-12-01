@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class User(Base):
     __tablename__ = "user"
 
-    id: Mapped[Cuid] = mapped_column(
+    id: Mapped[str] = mapped_column(
         primary_key=True,
         default=Cuid().generate,
     )

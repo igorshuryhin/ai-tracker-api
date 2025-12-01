@@ -17,12 +17,12 @@ class Category(Base):
         UniqueConstraint("userId", "name", name="unique_user_category_name"),
     )
 
-    id: Mapped[Cuid] = mapped_column(primary_key=True, default=Cuid().generate)
+    id: Mapped[str] = mapped_column(primary_key=True, default=Cuid().generate)
 
     name: Mapped[str]
     description: Mapped[str]
 
-    userId: Mapped[Cuid | None] = mapped_column(ForeignKey("user.id"), nullable=True)
+    userId: Mapped[str | None] = mapped_column(ForeignKey("user.id"), nullable=True)
     user: Mapped["User"] = relationship("User", back_populates="categories")
 
     transactions: Mapped[list["Transaction"]] = relationship(

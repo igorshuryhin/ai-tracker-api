@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class Transaction(Base):
     __tablename__ = "transaction"
 
-    id: Mapped[Cuid] = mapped_column(
+    id: Mapped[str] = mapped_column(
         primary_key=True,
         default=Cuid().generate,
     )
@@ -28,18 +28,18 @@ class Transaction(Base):
     account: Mapped["BankAccount"] = relationship(
         "BankAccount", back_populates="transactions"
     )
-    accountId: Mapped[Cuid] = mapped_column(
+    accountId: Mapped[str] = mapped_column(
         ForeignKey("bank_account.id", ondelete="CASCADE")
     )
 
-    categoryId: Mapped[Cuid | None] = mapped_column(
+    categoryId: Mapped[str | None] = mapped_column(
         ForeignKey("category.id", ondelete="SET NULL"), nullable=True
     )
     category: Mapped["Category"] = relationship(
         "Category", back_populates="transactions"
     )
 
-    userId: Mapped[Cuid] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
+    userId: Mapped[str] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
     user: Mapped["User"] = relationship("User", back_populates="transactions")
 
     createdAt: Mapped[datetime] = mapped_column(

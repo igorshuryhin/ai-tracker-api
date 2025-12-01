@@ -20,7 +20,7 @@ class AccountType(StrEnum):
 class BankAccount(Base):
     __tablename__ = "bank_account"
 
-    id: Mapped[Cuid] = mapped_column(
+    id: Mapped[str] = mapped_column(
         primary_key=True,
         default=Cuid().generate,
     )
@@ -32,7 +32,7 @@ class BankAccount(Base):
 
     institution: Mapped[str]
 
-    userId: Mapped[Cuid] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
+    userId: Mapped[str] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))
     user = relationship("User", back_populates="accounts")
 
     transactions: Mapped[list["Transaction"]] = relationship(
