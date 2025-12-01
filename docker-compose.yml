@@ -43,6 +43,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      database-migrations:
+        condition: service_completed_successfully
 
   database:
     image: postgres:17.6
@@ -63,6 +65,19 @@ services:
       timeout: 10s
     volumes:
       - database-volume:/var/lib/postgresql/data
+      
+  database-migrations:
+    image: backend:latest
+    pull_policy: never
+    entrypoint: .venv/bin/alembic upgrade head
+    networks: *default-network
+    env_file: *default-envvars
+    environment: *backend-environment
+    healthcheck:
+      disable: true
+    depends_on:
+      database:
+        condition: service_healthy
 
 volumes:
   database-volume:
