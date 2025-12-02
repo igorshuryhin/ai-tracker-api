@@ -10,13 +10,6 @@ class CreateCategoryData:
 
 
 @dataclass
-class UpdateCategoryData:
-    name: str | None = None
-    description: str | None = None
-    userId: str | None = None
-
-
-@dataclass
 class CategoryResult:
     id: str
     name: str

@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from datetime import datetime
+from typing import List
 
 
 @dataclass
 class CreateTransactionData:
     date: datetime
     amount: float
-    description: str
+    description: str | None
     descriptionPrettified: str | None
     merchant: str | None
     accountId: str
@@ -15,14 +16,21 @@ class CreateTransactionData:
 
 
 @dataclass
-class UpdateTransactionData:
-    date: datetime | None = None
-    amount: float | None = None
-    description: str | None = None
-    descriptionPrettified: str | None = None
-    merchant: str | None = None
-    accountId: str | None = None
-    categoryId: str | None = None
+class CreaeteBulkTransactionData:
+    transactions: List[CreateTransactionData]
+
+
+@dataclass
+class TransactionAccountResult:
+    id: str
+    name: str
+    type: str
+
+
+@dataclass
+class TransactionCategoryResult:
+    id: str
+    name: str
 
 
 @dataclass
@@ -33,8 +41,24 @@ class TransactionResult:
     description: str
     descriptionPrettified: str | None
     merchant: str | None
-    accountId: str
-    categoryId: str | None
     userId: str
     createdAt: datetime
     updatedAt: datetime
+    account: TransactionAccountResult
+    category: TransactionCategoryResult | None
+
+
+@dataclass
+class DeleteTransactionsData:
+    transactionIds: List[str]
+    userId: str
+
+
+@dataclass
+class FilterTransaction:
+    userId: str
+    categoryIds: List[str] | None
+    accountIds: List[str] | None
+    dateFrom: datetime | None
+    dateTo: datetime | None
+    search: str | None

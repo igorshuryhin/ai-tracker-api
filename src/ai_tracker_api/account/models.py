@@ -1,29 +1,22 @@
 from dataclasses import dataclass
 from datetime import datetime
+from ai_tracker_api.account.schemas import AccountType
 
 
 @dataclass
 class CreateAccountData:
     name: str
-    accountType: str
-    balance: float
+    type: AccountType
     institution: str
+    balance: float
     userId: str
-
-
-@dataclass
-class UpdateAccountData:
-    name: str | None = None
-    accountType: str | None = None
-    balance: float | None = None
-    institution: str | None = None
 
 
 @dataclass
 class AccountResult:
     id: str
     name: str
-    accountType: str
+    type: str
     balance: float
     institution: str
     userId: str

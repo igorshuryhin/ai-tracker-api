@@ -19,7 +19,7 @@ class Transaction(Base):
         default=Cuid().generate,
     )
 
-    date: Mapped[datetime]
+    date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     amount: Mapped[float]
     description: Mapped[str]
     descriptionPrettified: Mapped[str | None] = mapped_column(nullable=True)
