@@ -1,6 +1,17 @@
 from dataclasses import asdict
-from fastapi import APIRouter
-from ai_tracker_api.user.dtos import FullUserDto, UserDto
+from fastapi import APIRouter, status
+from ai_tracker_api.user.dtos import (
+    FullUserDto,
+    UserDto,
+    UserAlreadyExistsExceptionDto,
+    UserNotFoundExceptionDto,
+)
+from ai_tracker_api.user.exceptions import (
+    UserAlreadyExistsException,
+    UserNotFoundException,
+    APIUserAlreadyExistsException,
+    APIUserNotFoundException,
+)
 from ai_tracker_api.user.models import CreateUserData
 from ai_tracker_api.user import service as user_service
 
@@ -20,17 +31,30 @@ async def get_users() -> list[UserDto]:
 @router.post(
     "/users",
     tags=["users"],
+    responses={
+        status.HTTP_409_CONFLICT: {"model": UserAlreadyExistsExceptionDto},
+    },
 )
 async def create_user(data: CreateUserData) -> UserDto:
-    result = await user_service.create_user(data)
+    try:
+        result = await user_service.create_user(data)
+    except UserAlreadyExistsException:
+        raise APIUserAlreadyExistsException()
+
     return UserDto(**asdict(result))
 
 
-@router.get("/users/{id}", tags=["users"])
+@router.get(
+    "/users/{id}",
+    tags=["users"],
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": UserNotFoundExceptionDto},
+    },
+)
 async def get_user(id: str) -> FullUserDto:
-    result = await user_service.get_user_by_id(id)
-
-    if not result:
-        raise ValueError(f"User with id {id} not found.")
+    try:
+        result = await user_service.get_user_by_id(id)
+    except UserNotFoundException:
+        raise APIUserNotFoundException()
 
     return FullUserDto(**asdict(result))

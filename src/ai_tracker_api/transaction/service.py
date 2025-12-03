@@ -6,19 +6,28 @@ from ai_tracker_api.transaction.models import (
     CreaeteBulkTransactionData,
     FilterTransaction,
 )
+from ai_tracker_api.user.exceptions import UserNotFoundException
+from ai_tracker_api.account.exceptions import AccountNotFoundException
+from ai_tracker_api.category.exceptions import CategoryNotFoundException
+from ai_tracker_api.transaction.exceptions import TransactionNotFoundException
+from ai_tracker_api.shared.shared_exceptions import AccessForbiddenException
 from ai_tracker_api.transaction.mappers import to_transaction_result
 from ai_tracker_api.database.session import async_session
 from ai_tracker_api.transaction.schemas import Transaction
+from ai_tracker_api.user.schemas import User
 from ai_tracker_api.account.schemas import BankAccount
 from ai_tracker_api.category.schemas import Category
 from typing import List
-from fastapi import HTTPException
 
 
 async def create_bulk_transactions(
     data: CreaeteBulkTransactionData,
 ) -> List[TransactionResult]:
     async with async_session() as session:
+        user = session.get(User, data.transactions[0].userId)
+        if not user:
+            raise UserNotFoundException()
+
         transactions = []
         for transaction_data in data.transactions:
             transaction = Transaction(
@@ -33,10 +42,7 @@ async def create_bulk_transactions(
             account = await session.get(BankAccount, transaction_data.accountId)
 
             if not account:
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Bank account with id '{transaction_data.accountId}' not found",
-                )
+                raise AccountNotFoundException()
 
             transaction.account = account
             transaction.accountId = account.id
@@ -45,10 +51,7 @@ async def create_bulk_transactions(
                 category = await session.get(Category, transaction_data.categoryId)
 
                 if not category:
-                    raise HTTPException(
-                        status_code=404,
-                        detail=f"Category with id '{transaction_data.categoryId}' not found",
-                    )
+                    raise CategoryNotFoundException()
                 transaction.category = category
                 transaction.categoryId = category.id
 
@@ -65,14 +68,19 @@ async def create_bulk_transactions(
 
 async def delete_transactions(data: DeleteTransactionsData) -> None:
     async with async_session() as session:
+        user = session.get(User, data.userId)
+
+        if not user:
+            raise UserNotFoundException()
+
         for transaction_id in data.transactionIds:
             transaction = await session.get(Transaction, transaction_id)
 
             if not transaction:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Transaction with id '{transaction_id}' not found",
-                )
+                raise TransactionNotFoundException()
+
+            if transaction.userId != data.userId:
+                raise AccessForbiddenException()
 
             await session.delete(transaction)
             await session.commit()
@@ -80,6 +88,11 @@ async def delete_transactions(data: DeleteTransactionsData) -> None:
 
 async def get_transactions(data: FilterTransaction) -> List[TransactionResult]:
     async with async_session() as session:
+        user = session.get(User, data.userId)
+
+        if not user:
+            raise UserNotFoundException()
+
         base_cte = (
             select(Transaction.id)
             .where(Transaction.userId == data.userId)

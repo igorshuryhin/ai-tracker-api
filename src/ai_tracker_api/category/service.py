@@ -4,8 +4,10 @@ from ai_tracker_api.database.session import async_session
 from ai_tracker_api.category.mappers import to_category_result
 from ai_tracker_api.category.schemas import Category
 from ai_tracker_api.user.schemas import User
+from ai_tracker_api.user.exceptions import UserNotFoundException
+from ai_tracker_api.shared.shared_exceptions import AccessForbiddenException
+from ai_tracker_api.category.exceptions import CategoryNotFoundException
 from typing import List
-from fastapi import HTTPException
 
 
 async def get_categories_by_user_id(user_id: str) -> List[CategoryResult]:
@@ -13,9 +15,7 @@ async def get_categories_by_user_id(user_id: str) -> List[CategoryResult]:
         user = await session.get(User, user_id)
 
         if not user:
-            raise HTTPException(
-                status_code=404, detail=f"User with id '{user_id}' not found"
-            )
+            raise UserNotFoundException()
 
         result = await session.execute(
             select(Category).where(Category.userId == user_id)
@@ -30,9 +30,7 @@ async def create_category(data: CreateCategoryData) -> CategoryResult:
         user = await session.get(User, data.userId)
 
         if not user:
-            raise HTTPException(
-                status_code=404, detail=f"User with id '{data.userId}' not found"
-            )
+            raise UserNotFoundException()
 
         category = Category(
             name=data.name,
@@ -51,15 +49,10 @@ async def delete_category(category_id: str, user_id: str) -> None:
         category = await session.get(Category, category_id)
 
         if not category:
-            raise HTTPException(
-                status_code=404, detail=f"Category with id '{category_id}' not found"
-            )
+            raise CategoryNotFoundException()
 
         if category.userId != user_id:
-            raise HTTPException(
-                status_code=403,
-                detail="You do not have permission to delete this category",
-            )
+            raise AccessForbiddenException()
 
         await session.delete(category)
         await session.commit()
