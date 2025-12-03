@@ -1,5 +1,9 @@
+from typing import Literal
 from pydantic import BaseModel
 from datetime import datetime
+
+from ai_tracker_api.account.enums import AccountExceptionCode
+from ai_tracker_api.shared.exceptions import ExceptionDto
 
 
 class AccountDto(BaseModel):
@@ -11,3 +15,9 @@ class AccountDto(BaseModel):
     userId: str
     createdAt: datetime
     updatedAt: datetime
+
+
+class AccountNotFoundExceptionDto(
+    ExceptionDto[Literal[AccountExceptionCode.ACCOUNT_NOT_FOUND]]
+):
+    pass
