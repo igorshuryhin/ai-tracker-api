@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from ai_tracker_api.config.settings import settings
 from fastapi.middleware.cors import CORSMiddleware
+from ai_tracker_api.shared.exceptions import add_api_exception_handler
 from ai_tracker_api.user.router import router as user_router
 from ai_tracker_api.account.router import router as account_router
 from ai_tracker_api.category.router import router as category_router
@@ -21,3 +22,5 @@ app.include_router(user_router)
 app.include_router(account_router)
 app.include_router(category_router)
 app.include_router(transaction_router)
+
+add_api_exception_handler(app)
