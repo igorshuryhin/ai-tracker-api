@@ -4,6 +4,7 @@ from datetime import datetime
 
 from ai_tracker_api.category.enums import CategoryExceptionCode
 from ai_tracker_api.shared.exceptions import ExceptionDto
+from ai_tracker_api.shared.pagination import PaginatedResponse
 
 
 class CategoryDto(BaseModel):
@@ -24,4 +25,8 @@ class CategoryNotFoundExceptionDto(
 class CategoryAlreadyExistsExceptionDto(
     ExceptionDto[Literal[CategoryExceptionCode.CATEGORY_NOT_FOUND]]
 ):
+    pass
+
+
+class CategoryPaginatedResponse(PaginatedResponse[CategoryDto]):
     pass
