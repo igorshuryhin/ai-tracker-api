@@ -8,7 +8,6 @@ from ai_tracker_api.user.exceptions import UserNotFoundException
 from ai_tracker_api.account.exceptions import AccountNotFoundException
 from ai_tracker_api.shared.shared_exceptions import AccessForbiddenException
 from ai_tracker_api.shared.pagination import PaginationResult
-from typing import List
 
 
 async def get_bank_accounts_by_user_id(
@@ -33,7 +32,11 @@ async def get_bank_accounts_by_user_id(
         offset = (page - 1) * page_size
         pages = (total + page_size - 1) // page_size if total > 0 else 0
 
-        query = base_query.order_by(BankAccount.createdAt.desc()).offset(offset).limit(page_size)
+        query = (
+            base_query.order_by(BankAccount.createdAt.desc())
+            .offset(offset)
+            .limit(page_size)
+        )
 
         result = await session.execute(query)
         accounts = result.scalars().all()

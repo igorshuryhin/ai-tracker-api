@@ -52,7 +52,9 @@ router = APIRouter()
 async def get_transactions(
     data: FilterTransaction,
     page: Annotated[int, Query(ge=1, description="Page number")] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100, description="Number of items per page")] = 20,
+    page_size: Annotated[
+        int, Query(ge=1, le=100, description="Number of items per page")
+    ] = 20,
 ) -> TransactionPaginatedResponse:
     try:
         result = await transaction_service.get_transactions(data, page, page_size)
@@ -116,7 +118,5 @@ async def delete_transactions(data: DeleteTransactionsData) -> dict:
     "/transactions/analyze/bulk",
     tags=["transactions"],
 )
-async def analyze_bulk_transactions(
-    data: CreaeteBulkTransactionData
-):
+async def analyze_bulk_transactions(data: CreaeteBulkTransactionData):
     pass

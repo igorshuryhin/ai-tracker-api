@@ -22,7 +22,7 @@ from ai_tracker_api.shared.shared_exceptions import (
     APIAccessForbiddenException,
 )
 from ai_tracker_api.account import service as account_service
-from typing import Annotated, List, Union
+from typing import Annotated, Union
 
 
 router = APIRouter()
@@ -40,10 +40,14 @@ async def get_bank_accounts(
         str, Query(description="The ID of the user to get bank account for")
     ],
     page: Annotated[int, Query(ge=1, description="Page number")] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100, description="Number of items per page")] = 20,
+    page_size: Annotated[
+        int, Query(ge=1, le=100, description="Number of items per page")
+    ] = 20,
 ) -> AccountPaginatedResponse:
     try:
-        result = await account_service.get_bank_accounts_by_user_id(user_id, page, page_size)
+        result = await account_service.get_bank_accounts_by_user_id(
+            user_id, page, page_size
+        )
     except UserNotFoundException:
         raise APIUserNotFoundException()
 

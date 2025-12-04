@@ -131,10 +131,15 @@ async def get_transactions(
         offset = (page - 1) * page_size
         pages = (total + page_size - 1) // page_size if total > 0 else 0
 
-        query = base_query.options(
-            selectinload(Transaction.account),
-            selectinload(Transaction.category),
-        ).order_by(Transaction.date.desc()).offset(offset).limit(page_size)
+        query = (
+            base_query.options(
+                selectinload(Transaction.account),
+                selectinload(Transaction.category),
+            )
+            .order_by(Transaction.date.desc())
+            .offset(offset)
+            .limit(page_size)
+        )
 
         result = await session.execute(query)
         transactions = result.scalars().all()
