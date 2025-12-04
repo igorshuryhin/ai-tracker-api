@@ -1,8 +1,9 @@
 from dataclasses import asdict
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Query
 from ai_tracker_api.transaction.dtos import (
     TransactionDto,
     TransactionNotFoundExceptionDto,
+    TransactionPaginatedResponse,
 )
 from ai_tracker_api.transaction.models import (
     CreaeteBulkTransactionData,
@@ -13,6 +14,7 @@ from ai_tracker_api.transaction.exceptions import (
     TransactionNotFoundException,
     APITransactionNotFoundException,
 )
+from ai_tracker_api.transaction.mappers import to_transaction_paginated_response
 from ai_tracker_api.user.exceptions import (
     UserNotFoundException,
     APIUserNotFoundException,
@@ -34,7 +36,7 @@ from ai_tracker_api.shared.shared_exceptions import (
     APIAccessForbiddenException,
 )
 from ai_tracker_api.transaction import service as transaction_service
-from typing import List, Union
+from typing import List, Union, Annotated
 
 
 router = APIRouter()
@@ -47,13 +49,17 @@ router = APIRouter()
         status.HTTP_404_NOT_FOUND: {"model": UserNotFoundExceptionDto},
     },
 )
-async def get_transactions(data: FilterTransaction) -> List[TransactionDto]:
+async def get_transactions(
+    data: FilterTransaction,
+    page: Annotated[int, Query(ge=1, description="Page number")] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100, description="Number of items per page")] = 20,
+) -> TransactionPaginatedResponse:
     try:
-        result = await transaction_service.get_transactions(data)
+        result = await transaction_service.get_transactions(data, page, page_size)
     except UserNotFoundException:
         raise APIUserNotFoundException()
 
-    return [TransactionDto(**asdict(transaction)) for transaction in result]
+    return to_transaction_paginated_response(result)
 
 
 @router.post(
@@ -104,3 +110,13 @@ async def delete_transactions(data: DeleteTransactionsData) -> dict:
         raise APIAccessForbiddenException()
 
     return {"message": "Transactions archived successfully"}
+
+
+@router.post(
+    "/transactions/analyze/bulk",
+    tags=["transactions"],
+)
+async def analyze_bulk_transactions(
+    data: CreaeteBulkTransactionData
+):
+    pass

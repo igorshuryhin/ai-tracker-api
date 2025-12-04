@@ -1,4 +1,4 @@
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, func
 from sqlalchemy.orm import selectinload
 from ai_tracker_api.transaction.models import (
     DeleteTransactionsData,
@@ -17,6 +17,7 @@ from ai_tracker_api.transaction.schemas import Transaction
 from ai_tracker_api.user.schemas import User
 from ai_tracker_api.account.schemas import BankAccount
 from ai_tracker_api.category.schemas import Category
+from ai_tracker_api.shared.pagination import PaginationResult
 from typing import List
 
 
@@ -86,36 +87,34 @@ async def delete_transactions(data: DeleteTransactionsData) -> None:
             await session.commit()
 
 
-async def get_transactions(data: FilterTransaction) -> List[TransactionResult]:
+async def get_transactions(
+    data: FilterTransaction,
+    page: int = 1,
+    page_size: int = 20,
+) -> PaginationResult[TransactionResult]:
     async with async_session() as session:
-        user = session.get(User, data.userId)
+        user = await session.get(User, data.userId)
 
         if not user:
             raise UserNotFoundException()
 
-        base_cte = (
-            select(Transaction.id)
-            .where(Transaction.userId == data.userId)
-            .cte("user_transactions")
-        )
-
-        query = select(Transaction).join(base_cte, Transaction.id == base_cte.c.id)
+        base_conditions = [Transaction.userId == data.userId]
 
         if data.categoryIds:
-            query = query.where(Transaction.categoryId.in_(data.categoryIds))
+            base_conditions.append(Transaction.categoryId.in_(data.categoryIds))
 
         if data.accountIds:
-            query = query.where(Transaction.accountId.in_(data.accountIds))
+            base_conditions.append(Transaction.accountId.in_(data.accountIds))
 
         if data.dateFrom:
-            query = query.where(Transaction.date >= data.dateFrom)
+            base_conditions.append(Transaction.date >= data.dateFrom)
 
         if data.dateTo:
-            query = query.where(Transaction.date <= data.dateTo)
+            base_conditions.append(Transaction.date <= data.dateTo)
 
         if data.search:
             pattern = f"%{data.search}%"
-            query = query.where(
+            base_conditions.append(
                 or_(
                     Transaction.description.ilike(pattern),
                     Transaction.descriptionPrettified.ilike(pattern),
@@ -123,12 +122,27 @@ async def get_transactions(data: FilterTransaction) -> List[TransactionResult]:
                 )
             )
 
-        query = query.options(
+        base_query = select(Transaction).where(*base_conditions)
+
+        count_query = select(func.count(Transaction.id)).where(*base_conditions)
+        total_result = await session.execute(count_query)
+        total = total_result.scalar_one()
+
+        offset = (page - 1) * page_size
+        pages = (total + page_size - 1) // page_size if total > 0 else 0
+
+        query = base_query.options(
             selectinload(Transaction.account),
             selectinload(Transaction.category),
-        ).order_by(Transaction.date.desc())
+        ).order_by(Transaction.date.desc()).offset(offset).limit(page_size)
 
         result = await session.execute(query)
         transactions = result.scalars().all()
 
-        return [to_transaction_result(transaction) for transaction in transactions]
+        return PaginationResult[TransactionResult](
+            items=[to_transaction_result(transaction) for transaction in transactions],
+            page=page,
+            page_size=page_size,
+            total=total,
+            pages=pages,
+        )

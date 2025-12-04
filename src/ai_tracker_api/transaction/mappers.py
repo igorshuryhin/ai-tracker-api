@@ -1,11 +1,14 @@
+from dataclasses import asdict
 from ai_tracker_api.transaction.models import (
     TransactionResult,
     TransactionCategoryResult,
     TransactionAccountResult,
 )
 from ai_tracker_api.transaction.schemas import Transaction
+from ai_tracker_api.transaction.dtos import TransactionDto, TransactionPaginatedResponse
 from ai_tracker_api.account.schemas import BankAccount
 from ai_tracker_api.category.schemas import Category
+from ai_tracker_api.shared.pagination import PaginationResult
 
 
 def to_transaction_result(transaction: Transaction) -> TransactionResult:
@@ -41,4 +44,16 @@ def to_transaction_category_result(
     return TransactionCategoryResult(
         id=category.id,
         name=category.name,
+    )
+
+
+def to_transaction_paginated_response(
+    result: PaginationResult[TransactionResult],
+) -> TransactionPaginatedResponse:
+    return TransactionPaginatedResponse(
+        items=[TransactionDto(**asdict(transaction)) for transaction in result.items],
+        page=result.page,
+        page_size=result.page_size,
+        total=result.total,
+        pages=result.pages,
     )
