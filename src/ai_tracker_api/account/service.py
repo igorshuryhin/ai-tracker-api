@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 from ai_tracker_api.account.models import AccountResult, CreateAccountData
 from ai_tracker_api.account.mappers import to_account_result
 from ai_tracker_api.account.schemas import BankAccount
@@ -7,22 +7,47 @@ from ai_tracker_api.database.session import async_session
 from ai_tracker_api.user.exceptions import UserNotFoundException
 from ai_tracker_api.account.exceptions import AccountNotFoundException
 from ai_tracker_api.shared.shared_exceptions import AccessForbiddenException
-from typing import List
+from ai_tracker_api.shared.pagination import PaginationResult
 
 
-async def get_bank_accounts_by_user_id(user_id: str) -> List[AccountResult]:
+async def get_bank_accounts_by_user_id(
+    user_id: str,
+    page: int = 1,
+    page_size: int = 20,
+) -> PaginationResult[AccountResult]:
     async with async_session() as session:
-        user = session.get(User, user_id)
+        user = await session.get(User, user_id)
 
         if not user:
             raise UserNotFoundException()
 
-        result = await session.execute(
-            select(BankAccount).where(BankAccount.userId == user_id)
+        base_conditions = [BankAccount.userId == user_id]
+
+        base_query = select(BankAccount).where(*base_conditions)
+
+        count_query = select(func.count(BankAccount.id)).where(*base_conditions)
+        total_result = await session.execute(count_query)
+        total = total_result.scalar_one()
+
+        offset = (page - 1) * page_size
+        pages = (total + page_size - 1) // page_size if total > 0 else 0
+
+        query = (
+            base_query.order_by(BankAccount.createdAt.desc())
+            .offset(offset)
+            .limit(page_size)
         )
 
+        result = await session.execute(query)
         accounts = result.scalars().all()
-        return [to_account_result(account) for account in accounts]
+
+        return PaginationResult[AccountResult](
+            items=[to_account_result(account) for account in accounts],
+            page=page,
+            page_size=page_size,
+            total=total,
+            pages=pages,
+        )
 
 
 async def create_bank_account(data: CreateAccountData) -> AccountResult:

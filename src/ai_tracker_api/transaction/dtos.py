@@ -4,6 +4,7 @@ from datetime import datetime
 
 from ai_tracker_api.shared.exceptions import ExceptionDto
 from ai_tracker_api.transaction.enums import TransactionExceptionCode
+from ai_tracker_api.shared.pagination import PaginatedResponse
 
 
 class TrnasactionCategoryDto(BaseModel):
@@ -40,4 +41,8 @@ class TransactionNotFoundExceptionDto(
 class TransactionAlreadyExistsExceptionDto(
     ExceptionDto[Literal[TransactionExceptionCode.TRANSACTION_NOT_FOUND]]
 ):
+    pass
+
+
+class TransactionPaginatedResponse(PaginatedResponse[TransactionDto]):
     pass

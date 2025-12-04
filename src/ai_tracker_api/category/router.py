@@ -1,12 +1,17 @@
 from dataclasses import asdict
-from typing import Annotated, List
+from typing import Annotated
 from fastapi import APIRouter, Query, status
-from ai_tracker_api.category.dtos import CategoryDto, CategoryNotFoundExceptionDto
+from ai_tracker_api.category.dtos import (
+    CategoryDto,
+    CategoryNotFoundExceptionDto,
+    CategoryPaginatedResponse,
+)
 from ai_tracker_api.category.models import CreateCategoryData
 from ai_tracker_api.category.exceptions import (
     CategoryNotFoundException,
     APICategoryNotFoundException,
 )
+from ai_tracker_api.category.mappers import to_category_paginated_response
 from ai_tracker_api.user.exceptions import (
     UserNotFoundException,
     APIUserNotFoundException,
@@ -34,13 +39,19 @@ async def get_categories(
     userId: Annotated[
         str, Query(description="The ID of the user to get categories for")
     ],
-) -> List[CategoryDto]:
+    page: Annotated[int, Query(ge=1, description="Page number")] = 1,
+    page_size: Annotated[
+        int, Query(ge=1, le=100, description="Number of items per page")
+    ] = 20,
+) -> CategoryPaginatedResponse:
     try:
-        result = await category_service.get_categories_by_user_id(userId)
+        result = await category_service.get_categories_by_user_id(
+            userId, page, page_size
+        )
     except UserNotFoundException:
         raise APIUserNotFoundException()
 
-    return [CategoryDto(**asdict(category)) for category in result]
+    return to_category_paginated_response(result)
 
 
 @router.post(
