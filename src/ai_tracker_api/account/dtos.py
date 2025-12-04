@@ -4,6 +4,7 @@ from datetime import datetime
 
 from ai_tracker_api.account.enums import AccountExceptionCode
 from ai_tracker_api.shared.exceptions import ExceptionDto
+from ai_tracker_api.shared.pagination import PaginatedResponse
 
 
 class AccountDto(BaseModel):
@@ -20,4 +21,8 @@ class AccountDto(BaseModel):
 class AccountNotFoundExceptionDto(
     ExceptionDto[Literal[AccountExceptionCode.ACCOUNT_NOT_FOUND]]
 ):
+    pass
+
+
+class AccountPaginatedResponse(PaginatedResponse[AccountDto]):
     pass

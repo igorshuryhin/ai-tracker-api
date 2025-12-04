@@ -1,11 +1,16 @@
 from dataclasses import asdict
 from fastapi import APIRouter, Query, status
-from ai_tracker_api.account.dtos import AccountDto, AccountNotFoundExceptionDto
+from ai_tracker_api.account.dtos import (
+    AccountDto,
+    AccountNotFoundExceptionDto,
+    AccountPaginatedResponse,
+)
 from ai_tracker_api.account.models import CreateAccountData
 from ai_tracker_api.account.exceptions import (
     AccountNotFoundException,
     APIAccountNotFoundException,
 )
+from ai_tracker_api.account.mappers import to_account_paginated_response
 from ai_tracker_api.user.exceptions import (
     UserNotFoundException,
     APIUserNotFoundException,
@@ -34,13 +39,15 @@ async def get_bank_accounts(
     user_id: Annotated[
         str, Query(description="The ID of the user to get bank account for")
     ],
-) -> List[AccountDto]:
+    page: Annotated[int, Query(ge=1, description="Page number")] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100, description="Number of items per page")] = 20,
+) -> AccountPaginatedResponse:
     try:
-        result = await account_service.get_bank_accounts_by_user_id(user_id)
+        result = await account_service.get_bank_accounts_by_user_id(user_id, page, page_size)
     except UserNotFoundException:
         raise APIUserNotFoundException()
 
-    return [AccountDto(**asdict(account)) for account in result]
+    return to_account_paginated_response(result)
 
 
 @router.post(
