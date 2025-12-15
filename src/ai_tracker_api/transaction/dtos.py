@@ -46,3 +46,16 @@ class TransactionAlreadyExistsExceptionDto(
 
 class TransactionPaginatedResponse(PaginatedResponse[TransactionDto]):
     pass
+
+
+class AnalyzedTransactionDto(BaseModel):
+    date: datetime
+    amount: float
+    description: str
+    descriptionPrettified: str
+    merchant: str
+    categoryId: str
+    category: str
+    isUncertain: bool
+    accountId: str
+    userId: str
