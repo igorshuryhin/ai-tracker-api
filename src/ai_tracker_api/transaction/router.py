@@ -129,7 +129,9 @@ async def delete_transactions(data: DeleteTransactionsData) -> dict:
         status.HTTP_502_BAD_GATEWAY: {"model": OpenAIExceptionDto},
     },
 )
-async def analyze_bulk_transactions(data: AnalyzeTransactions) -> List[AnalyzedTransactionDto]:
+async def analyze_bulk_transactions(
+    data: AnalyzeTransactions,
+) -> List[AnalyzedTransactionDto]:
     try:
         result = await transaction_service.analyze_transactions(data)
     except UserNotFoundException:
