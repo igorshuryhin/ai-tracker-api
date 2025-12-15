@@ -62,3 +62,36 @@ class FilterTransaction:
     dateFrom: datetime | None
     dateTo: datetime | None
     search: str | None
+
+
+@dataclass
+class AnalyzeTransactionData:
+    date: datetime
+    amount: float
+    description: str | None
+    descriptionPrettified: str | None
+    merchant: str | None
+    accountId: str
+    category: str | None
+    userId: str
+
+
+@dataclass
+class AnalyzeTransactions:
+    transactions: List[AnalyzeTransactionData]
+    userId: str
+    accountId: str
+
+
+@dataclass
+class AnalyzedTransaction:
+    date: datetime
+    amount: float
+    description: str
+    descriptionPrettified: str
+    merchant: str
+    categoryId: str
+    category: str
+    isUncertain: bool
+    accountId: str
+    userId: str

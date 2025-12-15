@@ -3,12 +3,15 @@ from ai_tracker_api.transaction.models import (
     TransactionResult,
     TransactionCategoryResult,
     TransactionAccountResult,
+    AnalyzeTransactionData,
 )
 from ai_tracker_api.transaction.schemas import Transaction
 from ai_tracker_api.transaction.dtos import TransactionDto, TransactionPaginatedResponse
 from ai_tracker_api.account.schemas import BankAccount
 from ai_tracker_api.category.schemas import Category
 from ai_tracker_api.shared.pagination import PaginationResult
+from typing import Any
+from ai_tracker_api.transaction.models import AnalyzedTransaction
 
 
 def to_transaction_result(transaction: Transaction) -> TransactionResult:
@@ -56,4 +59,21 @@ def to_transaction_paginated_response(
         page_size=result.page_size,
         total=result.total,
         pages=result.pages,
+    )
+
+
+def to_analyzed_transaction(
+    analysis: dict[str, Any], transaction_data: AnalyzeTransactionData
+) -> AnalyzedTransaction:
+    return AnalyzedTransaction(
+        date=transaction_data.date,
+        amount=transaction_data.amount,
+        description=transaction_data.description or "",
+        descriptionPrettified=analysis["descriptionPrettified"],
+        merchant=analysis["merchant"],
+        categoryId=analysis["categoryId"],
+        category=analysis["category"],
+        isUncertain=analysis["isUncertain"],
+        accountId=transaction_data.accountId,
+        userId=transaction_data.userId,
     )

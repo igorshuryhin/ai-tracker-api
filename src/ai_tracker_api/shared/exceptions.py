@@ -48,7 +48,7 @@ def handle_api_exception(_: Request, exception: APIException):
 
     return JSONResponse(
         status_code=exception.status_code,
-        content=dto.model_dump(),
+        content=dto.model_dump(mode="json"),
         headers=exception.headers,
     )
 

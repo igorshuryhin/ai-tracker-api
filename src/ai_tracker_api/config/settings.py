@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    openai_api_key: str
 
     cors_allowed_origins: list[str]
 

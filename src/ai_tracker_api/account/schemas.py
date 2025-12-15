@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 class AccountType(StrEnum):
     SAVINGS = "Savings"
     CHECKING = "Checking"
-    CREDIT = "Credit Card"
+    CREDIT_CARD = "Credit Card"
     INVESTMENT = "Investment"
 
 

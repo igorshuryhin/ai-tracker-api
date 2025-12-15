@@ -4,11 +4,13 @@ from ai_tracker_api.transaction.dtos import (
     TransactionDto,
     TransactionNotFoundExceptionDto,
     TransactionPaginatedResponse,
+    AnalyzedTransactionDto,
 )
 from ai_tracker_api.transaction.models import (
     CreaeteBulkTransactionData,
     DeleteTransactionsData,
     FilterTransaction,
+    AnalyzeTransactions,
 )
 from ai_tracker_api.transaction.exceptions import (
     TransactionNotFoundException,
@@ -30,10 +32,12 @@ from ai_tracker_api.category.exceptions import (
 from ai_tracker_api.user.dtos import UserNotFoundExceptionDto
 from ai_tracker_api.category.dtos import CategoryNotFoundExceptionDto
 from ai_tracker_api.account.dtos import AccountNotFoundExceptionDto
-from ai_tracker_api.shared.dtos import AccessForbiddenExceptionDto
+from ai_tracker_api.shared.dtos import AccessForbiddenExceptionDto, OpenAIExceptionDto
 from ai_tracker_api.shared.shared_exceptions import (
     AccessForbiddenException,
     APIAccessForbiddenException,
+    OpenAIException,
+    APIOpenAIException,
 )
 from ai_tracker_api.transaction import service as transaction_service
 from typing import List, Union, Annotated
@@ -42,7 +46,7 @@ from typing import List, Union, Annotated
 router = APIRouter()
 
 
-@router.get(
+@router.post(
     "/transactions",
     tags=["transactions"],
     responses={
@@ -117,6 +121,25 @@ async def delete_transactions(data: DeleteTransactionsData) -> dict:
 @router.post(
     "/transactions/analyze/bulk",
     tags=["transactions"],
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": Union[UserNotFoundExceptionDto, AccountNotFoundExceptionDto]
+        },
+        status.HTTP_403_FORBIDDEN: {"model": AccessForbiddenExceptionDto},
+        status.HTTP_502_BAD_GATEWAY: {"model": OpenAIExceptionDto},
+    },
 )
-async def analyze_bulk_transactions(data: CreaeteBulkTransactionData):
-    pass
+async def analyze_bulk_transactions(
+    data: AnalyzeTransactions,
+) -> List[AnalyzedTransactionDto]:
+    try:
+        result = await transaction_service.analyze_transactions(data)
+    except UserNotFoundException:
+        raise APIUserNotFoundException()
+    except AccountNotFoundException:
+        raise APIAccountNotFoundException()
+    except AccessForbiddenException:
+        raise APIAccessForbiddenException()
+    except OpenAIException:
+        raise APIOpenAIException()
+    return [AnalyzedTransactionDto(**asdict(transaction)) for transaction in result]
