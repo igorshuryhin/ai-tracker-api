@@ -49,7 +49,9 @@ def upgrade() -> None:
         sa.Column("name", sa.String(), nullable=False),
         sa.Column(
             "type",
-            sa.Enum("SAVINGS", "CHECKING", "CREDIT", "INVESTMENT", name="accounttype"),
+            sa.Enum(
+                "SAVINGS", "CHECKING", "CREDIT_CARD", "INVESTMENT", name="accounttype"
+            ),
             nullable=False,
         ),
         sa.Column("balance", sa.Float(), nullable=False),
